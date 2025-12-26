@@ -137,6 +137,9 @@ def main():
                 logging.error("Failed to capture frame from camera")
                 break
             
+            # Flip frame horizontally for mirror effect (more intuitive)
+            frame = cv2.flip(frame, 1)
+            
             # Process frame
             frame, results = tracker.process_frame(frame)
             

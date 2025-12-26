@@ -18,6 +18,7 @@ Real-time hand tracking application with finger counting and gesture recognition
   - ✊ Fist
   - ✋ Open Palm
   - ☝️ Pointing
+  - 🖕 Middle Finger
 - 📏 **Hand Distance Measurement** - Calculate distance between two hands in real-time
 - 🎥 **Video Recording** - Record your hand tracking sessions
 - ⚡ **Performance Metrics** - Live FPS counter with averaging
@@ -127,6 +128,7 @@ handTrackingAi/
 
 | Gesture | Description | Fingers Up |
 |---------|-------------|------------|
+| 🖕 Middle Finger | Only middle finger extended | Middle |
 | ✌️ Peace | Index and middle fingers extended | Index, Middle |
 | 👍 Thumbs Up | Only thumb extended | Thumb |
 | 👌 OK Sign | Middle, ring, and pinky extended | Middle, Ring, Pinky |

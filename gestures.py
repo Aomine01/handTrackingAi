@@ -17,7 +17,8 @@ class GestureRecognizer:
         'OK': '👌 OK',
         'FIST': '✊ Fist',
         'OPEN_PALM': '✋ Open Palm',
-        'POINTING': '☝️ Pointing'
+        'POINTING': '☝️ Pointing',
+        'MIDDLE_FINGER': '🖕 Middle Finger'
     }
     
     @staticmethod
@@ -32,6 +33,16 @@ class GestureRecognizer:
         Returns:
             str: Gesture name or "Unknown"
         """
+        # Middle Finger - Only middle finger up (check this FIRST for priority)
+        # Pattern [0, 0, 1, 0, 0] = ideal (thumb down)
+        # Pattern [1, 0, 1, 0, 0] = fallback (thumb sometimes detected)
+        if fingers_up == [0, 0, 1, 0, 0] or fingers_up == [1, 0, 1, 0, 0]:
+            return GestureRecognizer.GESTURES['MIDDLE_FINGER']
+        
+        # Pointing - Only index finger up
+        if fingers_up == [0, 1, 0, 0, 0]:
+            return GestureRecognizer.GESTURES['POINTING']
+        
         # Peace Sign - Index and Middle fingers up
         if fingers_up == [0, 1, 1, 0, 0]:
             return GestureRecognizer.GESTURES['PEACE']
@@ -52,10 +63,6 @@ class GestureRecognizer:
         if fingers_up == [1, 1, 1, 1, 1]:
             return GestureRecognizer.GESTURES['OPEN_PALM']
         
-        # Pointing - Only index finger up
-        if fingers_up == [0, 1, 0, 0, 0]:
-            return GestureRecognizer.GESTURES['POINTING']
-        
         return "Unknown"
     
     @staticmethod
@@ -72,16 +79,21 @@ class GestureRecognizer:
         """
         fingers_up = []
         
-        # Thumb - compare X coordinates (different logic for left/right hands)
-        if hand_type == "Right":
-            thumb_up = hand_landmarks.landmark[mp_hands.HandLandmark.THUMB_TIP].x < \
-                       hand_landmarks.landmark[mp_hands.HandLandmark.THUMB_IP].x
-        else:
-            thumb_up = hand_landmarks.landmark[mp_hands.HandLandmark.THUMB_TIP].x > \
-                       hand_landmarks.landmark[mp_hands.HandLandmark.THUMB_IP].x
+        # Thumb - use distance-based detection (works for both palm and back of hand)
+        # Compare distance between thumb tip and index MCP vs thumb IP and index MCP
+        thumb_tip = hand_landmarks.landmark[mp_hands.HandLandmark.THUMB_TIP]
+        thumb_ip = hand_landmarks.landmark[mp_hands.HandLandmark.THUMB_IP]
+        index_mcp = hand_landmarks.landmark[mp_hands.HandLandmark.INDEX_FINGER_MCP]
+        
+        # Calculate distances
+        dist_tip_to_index = ((thumb_tip.x - index_mcp.x)**2 + (thumb_tip.y - index_mcp.y)**2)**0.5
+        dist_ip_to_index = ((thumb_ip.x - index_mcp.x)**2 + (thumb_ip.y - index_mcp.y)**2)**0.5
+        
+        # Thumb is up if tip is farther from index MCP than the IP joint
+        thumb_up = dist_tip_to_index > dist_ip_to_index
         fingers_up.append(1 if thumb_up else 0)
         
-        # Other fingers - compare Y coordinates
+        # Other fingers - compare Y coordinates (tip vs PIP joint)
         finger_tips = [
             mp_hands.HandLandmark.INDEX_FINGER_TIP,
             mp_hands.HandLandmark.MIDDLE_FINGER_TIP,
